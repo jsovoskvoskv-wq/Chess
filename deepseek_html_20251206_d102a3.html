@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شطرنج سیامی</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #0f3460;
+        }
+        
+        h1 {
+            color: #e94560;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            color: #8fbbd9;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        
+        .chess-container {
+            flex: 1;
+            min-width: 500px;
+            max-width: 600px;
+            background-color: #0f3460;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        .info-panel {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            background-color: #0f3460;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        .chessboard {
+            width: 100%;
+            aspect-ratio: 1/1;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            border: 3px solid #8fbbd9;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        
+        .square {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .light {
+            background-color: #f0d9b5;
+        }
+        
+        .dark {
+            background-color: #b58863;
+        }
+        
+        .selected {
+            box-shadow: inset 0 0 0 3px #e94560;
+        }
+        
+        .valid-move {
+            box-shadow: inset 0 0 0 2px #4CAF50;
+        }
+        
+        .piece {
+            width: 85%;
+            height: 85%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            z-index: 10;
+            position: relative;
+        }
+        
+        .white-piece {
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+        }
+        
+        .black-piece {
+            filter: drop-shadow(0 2px 3px rgba(255, 255, 255, 0.2));
+        }
+        
+        .piece-label {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            font-size: 10px;
+            font-weight: bold;
+            color: #333;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 2px;
+            padding: 1px 3px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background-color: #e94560;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background-color: #ff6b81;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .game-info h3, .rules h3 {
+            color: #8fbbd9;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #1a5a96;
+        }
+        
+        .player-turn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #1a5a96;
+            border-radius: 8px;
+        }
+        
+        .turn-indicator {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background-color: #e94560;
+        }
+        
+        .player1 .turn-indicator {
+            background-color: #e94560;
+        }
+        
+        .player2 .turn-indicator {
+            background-color: #4CAF50;
+        }
+        
+        .rules-list {
+            list-style-type: none;
+            margin-top: 15px;
+        }
+        
+        .rules-list li {
+            margin-bottom: 10px;
+            padding-right: 10px;
+            position: relative;
+        }
+        
+        .rules-list li:before {
+            content: "♔";
+            margin-left: 8px;
+            color: #e94560;
+        }
+        
+        .captured-pieces {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+            min-height: 40px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+        }
+        
+        .captured-piece {
+            width: 30px;
+            height: 30px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.7;
+        }
+        
+        .move-history {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+        }
+        
+        .move-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @media (max-width: 900px) {
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .chess-container, .info-panel {
+                min-width: 100%;
+            }
+        }
+        
+        @media (max-width: 550px) {
+            .chess-container {
+                min-width: 100%;
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>شطرنج سیامی</h1>
+            <p class="subtitle">هر بازیکن دو دسته مهره (سفید و سیاه) دارد و می‌تواند مهره‌های حریف را نیز حرکت دهد!</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="chess-container">
+                <div class="chessboard" id="chessboard">
+                    <!-- صفحه شطرنج با JavaScript ساخته خواهد شد -->
+                </div>
+                
+                <div class="controls">
+                    <button id="newGame">شروع بازی جدید</button>
+                    <button id="undoMove">بازگشت حرکت</button>
+                    <button id="hint">راهنمایی (محدود)</button>
+                    <button id="showRules">نمایش قوانین</button>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <div class="game-info">
+                    <h3>وضعیت بازی</h3>
+                    <div class="player-turn" id="playerTurn">
+                        <div class="turn-indicator"></div>
+                        <div class="turn-text">
+                            <strong id="turnText">نوبت بازیکن ۱ (سفیدها)</strong>
+                            <div id="gameStatus">بازی در جریان است</div>
+                        </div>
+                    </div>
+                    
+                    <div class="captured-section">
+                        <h4>مهره‌های زده شده توسط بازیکن ۱:</h4>
+                        <div class="captured-pieces" id="capturedP1"></div>
+                        
+                        <h4 style="margin-top: 15px;">مهره‌های زده شده توسط بازیکن ۲:</h4>
+                        <div class="captured-pieces" id="capturedP2"></div>
+                    </div>
+                    
+                    <div class="move-history">
+                        <h4>تاریخچه حرکات</h4>
+                        <div id="moveHistory"></div>
+                    </div>
+                </div>
+                
+                <div class="rules" style="margin-top: 25px;">
+                    <h3>قوانین شطرنج سیامی</h3>
+                    <ul class="rules-list">
+                        <li>هر بازیکن دو دسته مهره سفید و سیاه را کنترل می‌کند</li>
+                        <li>حرکت‌ها به نوبت انجام می‌شود و هر بازیکن در نوبت خود می‌تواند هر یک از مهره‌های خود را حرکت دهد</li>
+                        <li>هدف بازی کیش‌مات کردن شاه حریف است (شاه سفید برای بازیکن ۲، شاه سیاه برای بازیکن ۱)</li>
+                        <li>اگر شاه یک بازیکن کیش شود، آن بازیکن باید در حرکت بعدی آن را از کیش خارج کند</li>
+                        <li>حرکت قلعه رفتن و آنپاسان در این نسخه پشتیبانی می‌شود</li>
+                        <li>سرباز وقتی به آخرین ردیف می‌رسد به وزیر تبدیل می‌شود</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تنظیمات اولیه بازی
+        const gameState = {
+            board: [],
+            currentPlayer: 1, // بازیکن ۱ با مهره‌های سفید شروع می‌کند
+            selectedPiece: null,
+            validMoves: [],
+            moveHistory: [],
+            capturedPieces: { player1: [], player2: [] },
+            gameOver: false,
+            kings: { white: { row: 0, col: 4 }, black: { row: 7, col: 4 } },
+            castlingRights: {
+                white: { kingSide: true, queenSide: true },
+                black: { kingSide: true, queenSide: true }
+            },
+            enPassantTarget: null
+        };
+
+        // نام مهره‌ها به فارسی
+        const pieceNames = {
+            'P': 'سرباز',
+            'R': 'رخ',
+            'N': 'اسب',
+            'B': 'فیل',
+            'Q': 'وزیر',
+            'K': 'شاه'
+        };
+
+        // کلاس‌های CSS برای مهره‌ها
+        const pieceIcons = {
+            'P': '♙',
+            'R': '♖',
+            'N': '♘',
+            'B': '♗',
+            'Q': '♕',
+            'K': '♔',
+            'p': '♟',
+            'r': '♜',
+            'n': '♞',
+            'b': '♝',
+            'q': '♛',
+            'k': '♚'
+        };
+
+        // ایجاد صفحه شطرنج اولیه
+        function initializeBoard() {
+            // چیدمان استاندارد شطرنج
+            const initialBoard = [
+                ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
+                ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
+                ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']
+            ];
+            
+            gameState.board = initialBoard.map(row => [...row]);
+            renderBoard();
+            updateGameInfo();
+        }
+
+        // نمایش صفحه شطرنج
+        function renderBoard() {
+            const chessboard = document.getElementById('chessboard');
+            chessboard.innerHTML = '';
+            
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const square = document.createElement('div');
+                    square.className = `square ${(row + col) % 2 === 0 ? 'light' : 'dark'}`;
+                    square.dataset.row = row;
+                    square.dataset.col = col;
+                    
+                    // اضافه کردن برچسب خانه (A1, B1, ...)
+                    if (row === 7) {
+                        const colLabel = document.createElement('div');
+                        colLabel.className = 'piece-label';
+                        colLabel.textContent = String.fromCharCode(65 + col);
+                        square.appendChild(colLabel);
+                    }
+                    
+                    if (col === 0) {
+                        const rowLabel = document.createElement('div');
+                        rowLabel.className = 'piece-label';
+                        rowLabel.textContent = (8 - row).toString();
+                        square.appendChild(rowLabel);
+                    }
+                    
+                    // اگر مهره‌ای در این خانه وجود دارد
+                    const piece = gameState.board[row][col];
+                    if (piece) {
+                        const pieceDiv = document.createElement('div');
+                        pieceDiv.className = `piece ${piece === piece.toUpperCase() ? 'white-piece' : 'black-piece'}`;
+                        pieceDiv.textContent = pieceIcons[piece] || '?';
+                        pieceDiv.dataset.piece = piece;
+                        square.appendChild(pieceDiv);
+                    }
+                    
+                    // علامت‌گذاری خانه انتخاب شده
+                    if (gameState.selectedPiece && 
+                        gameState.selectedPiece.row === row && 
+                        gameState.selectedPiece.col === col) {
+                        square.classList.add('selected');
+                    }
+                    
+                    // علامت‌گذاری حرکات مجاز
+                    if (gameState.validMoves.some(move => move.row === row && move.col === col)) {
+                        square.classList.add('valid-move');
+                    }
+                    
+                    square.addEventListener('click', () => handleSquareClick(row, col));
+                    chessboard.appendChild(square);
+                }
+            }
+        }
+
+        // مدیریت کلیک روی خانه‌ها
+        function handleSquareClick(row, col) {
+            if (gameState.gameOver) return;
+            
+            const piece = gameState.board[row][col];
+            
+            // اگر یک مهره انتخاب شده است
+            if (gameState.selectedPiece) {
+                const { row: selectedRow, col: selectedCol } = gameState.selectedPiece;
+                const selectedPiece = gameState.board[selectedRow][selectedCol];
+                
+                // بررسی آیا حرکت مجاز است
+                const isValidMove = gameState.validMoves.some(move => 
+                    move.row === row && move.col === col
+                );
+                
+                if (isValidMove) {
+                    // انجام حرکت
+                    makeMove(selectedRow, selectedCol, row, col, selectedPiece);
+                    gameState.selectedPiece = null;
+                    gameState.validMoves = [];
+                    renderBoard();
+                    return;
+                }
+                
+                // اگر روی مهره دیگری کلیک شده، آن را انتخاب کن
+                if (piece && canPlayerMovePiece(piece)) {
+                    selectPiece(row, col);
+                } else {
+                    // لغو انتخاب
+                    gameState.selectedPiece = null;
+                    gameState.validMoves = [];
+                    renderBoard();
+                }
+            } else {
+                // اگر هیچ مهره‌ای انتخاب نشده و روی مهره کلیک شده
+                if (piece && canPlayerMovePiece(piece)) {
+                    selectPiece(row, col);
+                }
+            }
+        }
+
+        // بررسی آیا بازیکن فعلی می‌تواند این مهره را حرکت دهد
+        function canPlayerMovePiece(piece) {
+            // بازیکن ۱ مهره‌های سفید (حروف بزرگ) را کنترل می‌کند
+            // بازیکن ۲ مهره‌های سیاه (حروف کوچک) را کنترل می‌کند
+            // در شطرنج سیامی هر بازیکن می‌تواند هر دو رنگ مهره را حرکت دهد
+            // پس هر دو بازیکن می‌توانند همه مهره‌ها را حرکت دهند
+            return true;
+        }
+
+        // انتخاب یک مهره
+        function selectPiece(row, col) {
+            const piece = gameState.board[row][col];
+            gameState.selectedPiece = { row, col, piece };
+            gameState.validMoves = calculateValidMoves(row, col, piece);
+            renderBoard();
+        }
+
+        // محاسبه حرکات مجاز برای یک مهره
+        function calculateValidMoves(row, col, piece) {
+            const moves = [];
+            const isWhite = piece === piece.toUpperCase();
+            
+            switch (piece.toLowerCase()) {
+                case 'p': // سرباز
+                    calculatePawnMoves(row, col, isWhite, moves);
+                    break;
+                case 'r': // رخ
+                    calculateRookMoves(row, col, isWhite, moves);
+                    break;
+                case 'n': // اسب
+                    calculateKnightMoves(row, col, isWhite, moves);
+                    break;
+                case 'b': // فیل
+                    calculateBishopMoves(row, col, isWhite, moves);
+                    break;
+                case 'q': // وزیر
+                    calculateRookMoves(row, col, isWhite, moves);
+                    calculateBishopMoves(row, col, isWhite, moves);
+                    break;
+                case 'k': // شاه
+                    calculateKingMoves(row, col, isWhite, moves);
+                    break;
+            }
+            
+            // فیلتر کردن حرکاتی که شاه را در کیش قرار می‌دهند
+            return moves.filter(move => {
+                const originalPiece = gameState.board[move.row][move.col];
+                // حرکت فرضی
+                gameState.board[move.row][move.col] = piece;
+                gameState.board[row][col] = '';
+                
+                // بررسی کیش
+                const inCheck = isKingInCheck(isWhite ? 'white' : 'black');
+                
+                // برگرداندن حرکت
+                gameState.board[move.row][move.col] = originalPiece;
+                gameState.board[row][col] = piece;
+                
+                return !inCheck;
+            });
+        }
+
+        // محاسبه حرکات سرباز
+        function calculatePawnMoves(row, col, isWhite, moves) {
+            const direction = isWhite ? -1 : 1;
+            const startRow = isWhite ? 6 : 1;
+            
+            // حرکت به جلو
+            if (isValidSquare(row + direction, col) && 
+                gameState.board[row + direction][col] === '') {
+                moves.push({ row: row + direction, col });
+                
+                // حرکت دو خانه در شروع
+                if (row === startRow && 
+                    gameState.board[row + 2 * direction][col] === '') {
+                    moves.push({ row: row + 2 * direction, col });
+                }
+            }
+            
+            // گرفتن مهره حریف
+            for (const dc of [-1, 1]) {
+                const newRow = row + direction;
+                const newCol = col + dc;
+                
+                if (isValidSquare(newRow, newCol)) {
+                    const targetPiece = gameState.board[newRow][newCol];
+                    if (targetPiece !== '' && 
+                        ((isWhite && targetPiece === targetPiece.toLowerCase()) || 
+                         (!isWhite && targetPiece === targetPiece.toUpperCase()))) {
+                        moves.push({ row: newRow, col: newCol });
+                    }
+                    
+                    // آنپاسان
+                    if (gameState.enPassantTarget && 
+                        gameState.enPassantTarget.row === newRow && 
+                        gameState.enPassantTarget.col === newCol) {
+                        moves.push({ row: newRow, col: newCol, enPassant: true });
+                    }
+                }
+            }
+        }
+
+        // محاسبه حرکات رخ
+        function calculateRookMoves(row, col, isWhite, moves) {
+            const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+            calculateSlidingMoves(row, col, isWhite, directions, moves);
+        }
+
+        // محاسبه حرکات فیل
+        function calculateBishopMoves(row, col, isWhite, moves) {
+            const directions = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+            calculateSlidingMoves(row, col, isWhite, directions, moves);
+        }
+
+        // محاسبه حرکات کشویی (برای رخ، فیل، وزیر)
+        function calculateSlidingMoves(row, col, isWhite, directions, moves) {
+            for (const [dr, dc] of directions) {
+                let newRow = row + dr;
+                let newCol = col + dc;
+                
+                while (isValidSquare(newRow, newCol)) {
+                    const targetPiece = gameState.board[newRow][newCol];
+                    
+                    if (targetPiece === '') {
+                        moves.push({ row: newRow, col: newCol });
+                    } else {
+                        // اگر مهره حریف است، می‌توان آن را گرفت
+                        if ((isWhite && targetPiece === targetPiece.toLowerCase()) || 
+                            (!isWhite && targetPiece === targetPiece.toUpperCase())) {
+                            moves.push({ row: newRow, col: newCol });
+                        }
+                        break;
+                    }
+                    
+                    newRow += dr;
+                    newCol += dc;
+                }
+            }
+        }
+
+        // محاسبه حرکات اسب
+        function calculateKnightMoves(row, col, isWhite, moves) {
+            const knightMoves = [
+                [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+                [1, -2], [1, 2], [2, -1], [2, 1]
+            ];
+            
+            for (const [dr, dc] of knightMoves) {
+                const newRow = row + dr;
+                const newCol = col + dc;
+                
+                if (isValidSquare(newRow, newCol)) {
+                    const targetPiece = gameState.board[newRow][newCol];
+                    
+                    if (targetPiece === '' || 
+                        (isWhite && targetPiece === targetPiece.toLowerCase()) || 
+                        (!isWhite && targetPiece === targetPiece.toUpperCase())) {
+                        moves.push({ row: newRow, col: newCol });
+                    }
+                }
+            }
+        }
+
+        // محاسبه حرکات شاه
+        function calculateKingMoves(row, col, isWhite, moves) {
+            const kingMoves = [
+                [-1, -1], [-1, 0], [-1, 1],
+                [0, -1], [0, 1],
+                [1, -1], [1, 0], [1, 1]
+            ];
+            
+            for (const [dr, dc] of kingMoves) {
+                const newRow = row + dr;
+                const newCol = col + dc;
+                
+                if (isValidSquare(newRow, newCol)) {
+                    const targetPiece = gameState.board[newRow][newCol];
+                    
+                    if (targetPiece === '' || 
+                        (isWhite && targetPiece === targetPiece.toLowerCase()) || 
+                        (!isWhite && targetPiece === targetPiece.toUpperCase())) {
+                        moves.push({ row: newRow, col: newCol });
+                    }
+                }
+            }
+            
+            // قلعه رفتن
+            calculateCastlingMoves(row, col, isWhite, moves);
+        }
+
+        // محاسبه حرکات قلعه
+        function calculateCastlingMoves(row, col, isWhite, moves) {
+            const color = isWhite ? 'white' : 'black';
+            const castlingRights = gameState.castlingRights[color];
+            const kingRow = isWhite ? 7 : 0;
+            
+            // شاه باید در خانه اصلی خود باشد
+            if (row !== kingRow || col !== 4) return;
+            
+            // شاه نباید در کیش باشد
+            if (isKingInCheck(color)) return;
+            
+            // قلعه کوتاه
+            if (castlingRights.kingSide) {
+                let canCastle = true;
+                // خانه‌های بین شاه و رخ باید خالی باشند
+                for (let c = 5; c <= 6; c++) {
+                    if (gameState.board[kingRow][c] !== '') {
+                        canCastle = false;
+                        break;
+                    }
+                }
+                
+                // شاه نباید از خانه کیش عبور کند
+                if (canCastle) {
+                    gameState.board[kingRow][4] = '';
+                    gameState.board[kingRow][5] = isWhite ? 'K' : 'k';
+                    if (!isKingInCheck(color)) {
+                        gameState.board[kingRow][6] = isWhite ? 'K' : 'k';
+                        if (!isKingInCheck(color)) {
+                            moves.push({ row: kingRow, col: 6, castling: 'kingSide' });
+                        }
+                    }
+                    // بازگرداندن وضعیت
+                    gameState.board[kingRow][4] = isWhite ? 'K' : 'k';
+                    gameState.board[kingRow][5] = '';
+                    gameState.board[kingRow][6] = '';
+                }
+            }
+            
+            // قلعه بلند
+            if (castlingRights.queenSide) {
+                let canCastle = true;
+                // خانه‌های بین شاه و رخ باید خالی باشند
+                for (let c = 1; c <= 3; c++) {
+                    if (gameState.board[kingRow][c] !== '') {
+                        canCastle = false;
+                        break;
+                    }
+                }
+                
+                // شاه نباید از خانه کیش عبور کند
+                if (canCastle) {
+                    gameState.board[kingRow][4] = '';
+                    gameState.board[kingRow][3] = isWhite ? 'K' : 'k';
+                    if (!isKingInCheck(color)) {
+                        gameState.board[kingRow][2] = isWhite ? 'K' : 'k';
+                        if (!isKingInCheck(color)) {
+                            moves.push({ row: kingRow, col: 2, castling: 'queenSide' });
+                        }
+                    }
+                    // بازگرداندن وضعیت
+                    gameState.board[kingRow][4] = isWhite ? 'K' : 'k';
+                    gameState.board[kingRow][3] = '';
+                    gameState.board[kingRow][2] = '';
+                }
+            }
+        }
+
+        // بررسی آیا شاه در کیش است
+        function isKingInCheck(color) {
+            const kingPiece = color === 'white' ? 'K' : 'k';
+            let kingRow, kingCol;
+            
+            // یافتن موقعیت شاه
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    if (gameState.board[row][col] === kingPiece) {
+                        kingRow = row;
+                        kingCol = col;
+                        break;
+                    }
+                }
+                if (kingRow !== undefined) break;
+            }
+            
+            // بررسی حمله از طرف مهره‌های حریف
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const piece = gameState.board[row][col];
+                    if (piece === '') continue;
+                    
+                    // مهره باید از رنگ مخالف باشد
+                    const isAttackerWhite = piece === piece.toUpperCase();
+                    if ((color === 'white' && !isAttackerWhite) || 
+                        (color === 'black' && isAttackerWhite)) {
+                        
+                        // محاسبه حرکات مهره حمله‌کننده
+                        const moves = [];
+                        switch (piece.toLowerCase()) {
+                            case 'p':
+                                // سربازها فقط به صورت مورب حمله می‌کنند
+                                const direction = isAttackerWhite ? -1 : 1;
+                                for (const dc of [-1, 1]) {
+                                    const newRow = row + direction;
+                                    const newCol = col + dc;
+                                    if (newRow === kingRow && newCol === kingCol) {
+                                        return true;
+                                    }
+                                }
+                                break;
+                            case 'r':
+                                calculateRookMoves(row, col, isAttackerWhite, moves);
+                                break;
+                            case 'n':
+                                calculateKnightMoves(row, col, isAttackerWhite, moves);
+                                break;
+                            case 'b':
+                                calculateBishopMoves(row, col, isAttackerWhite, moves);
+                                break;
+                            case 'q':
+                                calculateRookMoves(row, col, isAttackerWhite, moves);
+                                calculateBishopMoves(row, col, isAttackerWhite, moves);
+                                break;
+                            case 'k':
+                                calculateKingMoves(row, col, isAttackerWhite, moves);
+                                break;
+                        }
+                        
+                        // بررسی آیا شاه در لیست حرکات حمله‌کننده است
+                        if (moves.some(move => move.row === kingRow && move.col === kingCol)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            
+            return false;
+        }
+
+        // بررسی آیا خانه معتبر است
+        function isValidSquare(row, col) {
+            return row >= 0 && row < 8 && col >= 0 && col < 8;
+        }
+
+        // انجام یک حرکت
+        function makeMove(fromRow, fromCol, toRow, toCol, piece) {
+            const targetPiece = gameState.board[toRow][toCol];
+            const isWhite = piece === piece.toUpperCase();
+            const moveType = {
+                from: { row: fromRow, col: fromCol },
+                to: { row: toRow, col: toCol },
+                piece: piece,
+                captured: targetPiece,
+                enPassant: false,
+                castling: null,
+                promotion: false
+            };
+            
+            // بررسی آنپاسان
+            if (piece.toLowerCase() === 'p' && gameState.enPassantTarget && 
+                gameState.enPassantTarget.row === toRow && 
+                gameState.enPassantTarget.col === toCol) {
+                moveType.enPassant = true;
+                // حذف سرباز حریف که آنپاسان شده
+                const capturedPawnRow = isWhite ? toRow + 1 : toRow - 1;
+                const capturedPawn = gameState.board[capturedPawnRow][toCol];
+                gameState.board[capturedPawnRow][toCol] = '';
+                
+                // اضافه کردن به مهره‌های زده شده
+                addCapturedPiece(capturedPawn, gameState.currentPlayer);
+            }
+            
+            // بررسی قلعه رفتن
+            if (piece.toLowerCase() === 'k' && Math.abs(fromCol - toCol) === 2) {
+                moveType.castling = fromCol < toCol ? 'kingSide' : 'queenSide';
+                
+                // حرکت رخ
+                if (fromCol < toCol) { // قلعه کوتاه
+                    gameState.board[toRow][7] = '';
+                    gameState.board[toRow][5] = isWhite ? 'R' : 'r';
+                } else { // قلعه بلند
+                    gameState.board[toRow][0] = '';
+                    gameState.board[toRow][3] = isWhite ? 'R' : 'r';
+                }
+                
+                // به‌روزرسانی حق قلعه
+                gameState.castlingRights[isWhite ? 'white' : 'black'] = { kingSide: false, queenSide: false };
+            }
+            
+            // به‌روزرسانی حق قلعه اگر شاه یا رخ حرکت کرده باشند
+            if (piece.toLowerCase() === 'k') {
+                gameState.castlingRights[isWhite ? 'white' : 'black'] = { kingSide: false, queenSide: false };
+            } else if (piece.toLowerCase() === 'r') {
+                if (fromRow === (isWhite ? 7 : 0)) {
+                    if (fromCol === 0) {
+                        gameState.castlingRights[isWhite ? 'white' : 'black'].queenSide = false;
+                    } else if (fromCol === 7) {
+                        gameState.castlingRights[isWhite ? 'white' : 'black'].kingSide = false;
+                    }
+                }
+            }
+            
+            // حرکت مهره
+            gameState.board[toRow][toCol] = piece;
+            gameState.board[fromRow][fromCol] = '';
+            
+            // ارتقاء سرباز
+            if (piece.toLowerCase() === 'p' && (toRow === 0 || toRow === 7)) {
+                gameState.board[toRow][toCol] = isWhite ? 'Q' : 'q';
+                moveType.promotion = true;
+                moveType.promotedTo = isWhite ? 'Q' : 'q';
+            }
+            
+            // به‌روزرسانی هدف آنپاسان
+            if (piece.toLowerCase() === 'p' && Math.abs(fromRow - toRow) === 2) {
+                gameState.enPassantTarget = {
+                    row: (fromRow + toRow) / 2,
+                    col: fromCol
+                };
+            } else {
+                gameState.enPassantTarget = null;
+            }
+            
+            // به‌روزرسانی موقعیت شاه
+            if (piece.toLowerCase() === 'k') {
+                if (isWhite) {
+                    gameState.kings.white = { row: toRow, col: toCol };
+                } else {
+                    gameState.kings.black = { row: toRow, col: toCol };
+                }
+            }
+            
+            // اگر مهره‌ای زده شده باشد
+            if (targetPiece && !moveType.enPassant) {
+                addCapturedPiece(targetPiece, gameState.currentPlayer);
+            }
+            
+            // ذخیره حرکت در تاریخچه
+            gameState.moveHistory.push(moveType);
+            updateMoveHistory();
+            
+            // تغییر نوبت بازیکن
+            gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+            
+            // بررسی پایان بازی
+            checkGameEnd();
+            
+            // به‌روزرسانی اطلاعات بازی
+            updateGameInfo();
+        }
+
+        // اضافه کردن مهره زده شده به لیست
+        function addCapturedPiece(piece, capturingPlayer) {
+            const pieceType = pieceNames[piece.toUpperCase()] || 'نامشخص';
+            const playerKey = capturingPlayer === 1 ? 'player1' : 'player2';
+            gameState.capturedPieces[playerKey].push(piece);
+            updateCapturedPieces();
+        }
+
+        // به‌روزرسانی نمایش مهره‌های زده شده
+        function updateCapturedPieces() {
+            const capturedP1 = document.getElementById('capturedP1');
+            const capturedP2 = document.getElementById('capturedP2');
+            
+            capturedP1.innerHTML = '';
+            capturedP2.innerHTML = '';
+            
+            gameState.capturedPieces.player1.forEach(piece => {
+                const pieceDiv = document.createElement('div');
+                pieceDiv.className = 'captured-piece';
+                pieceDiv.textContent = pieceIcons[piece] || '?';
+                pieceDiv.title = pieceNames[piece.toUpperCase()] || 'نامشخص';
+                capturedP1.appendChild(pieceDiv);
+            });
+            
+            gameState.capturedPieces.player2.forEach(piece => {
+                const pieceDiv = document.createElement('div');
+                pieceDiv.className = 'captured-piece';
+                pieceDiv.textContent = pieceIcons[piece] || '?';
+                pieceDiv.title = pieceNames[piece.toUpperCase()] || 'نامشخص';
+                capturedP2.appendChild(pieceDiv);
+            });
+        }
+
+        // به‌روزرسانی تاریخچه حرکات
+        function updateMoveHistory() {
+            const moveHistory = document.getElementById('moveHistory');
+            moveHistory.innerHTML = '';
+            
+            for (let i = 0; i < gameState.moveHistory.length; i++) {
+                const move = gameState.moveHistory[i];
+                const moveEntry = document.createElement('div');
+                moveEntry.className = 'move-entry';
+                
+                const fromSquare = `${String.fromCharCode(65 + move.from.col)}${8 - move.from.row}`;
+                const toSquare = `${String.fromCharCode(65 + move.to.col)}${8 - move.to.row}`;
+                
+                let moveText = `${pieceNames[move.piece.toUpperCase()]} از ${fromSquare} به ${toSquare}`;
+                
+                if (move.captured) {
+                    moveText += ` (زدن ${pieceNames[move.captured.toUpperCase()]})`;
+                }
+                
+                if (move.castling) {
+                    moveText += ` (قلعه ${move.castling === 'kingSide' ? 'کوتاه' : 'بلند'})`;
+                }
+                
+                if (move.promotion) {
+                    moveText += ` (ارتقاء به ${pieceNames[move.promotedTo.toUpperCase()]})`;
+                }
+                
+                moveEntry.innerHTML = `
+                    <span>حرکت ${i + 1}:</span>
+                    <span>${moveText}</span>
+                `;
+                
+                moveHistory.appendChild(moveEntry);
+            }
+            
+            // اسکرول به پایین
+            moveHistory.scrollTop = moveHistory.scrollHeight;
+        }
+
+        // بررسی پایان بازی
+        function checkGameEnd() {
+            // بررسی کیش مات برای هر دو شاه
+            const whiteKingInCheck = isKingInCheck('white');
+            const blackKingInCheck = isKingInCheck('black');
+            
+            // بررسی پات (وقتی شاه کیش نیست ولی هیچ حرکت قانونی‌ای وجود ندارد)
+            // این بخش ساده‌سازی شده است
+            
+            if (whiteKingInCheck || blackKingInCheck) {
+                // پیدا کردن بازیکنی که شاهش در کیش است
+                const playerInCheck = whiteKingInCheck ? 2 : 1; // شاه سفید متعلق به بازیکن ۲ است
+                
+                // بررسی آیا حرکت قانونی برای خروج از کیش وجود دارد
+                let hasLegalMove = false;
+                
+                for (let row = 0; row < 8 && !hasLegalMove; row++) {
+                    for (let col = 0; col < 8 && !hasLegalMove; col++) {
+                        const piece = gameState.board[row][col];
+                        if (piece === '') continue;
+                        
+                        // بررسی آیا این مهره متعلق به بازیکنی است که شاهش در کیش است
+                        const isPieceWhite = piece === piece.toUpperCase();
+                        const pieceOwner = isPieceWhite ? 1 : 2;
+                        
+                        if (pieceOwner === playerInCheck) {
+                            const moves = calculateValidMoves(row, col, piece);
+                            if (moves.length > 0) {
+                                hasLegalMove = true;
+                            }
+                        }
+                    }
+                }
+                
+                if (!hasLegalMove) {
+                    // کیش مات
+                    gameState.gameOver = true;
+                    const winner = playerInCheck === 1 ? 2 : 1;
+                    document.getElementById('gameStatus').textContent = `کیش مات! بازیکن ${winner} برنده شد!`;
+                    document.getElementById('gameStatus').style.color = '#e94560';
+                } else {
+                    // فقط کیش
+                    document.getElementById('gameStatus').textContent = `شاه در کیش است!`;
+                    document.getElementById('gameStatus').style.color = '#ff9800';
+                }
+            } else {
+                document.getElementById('gameStatus').textContent = `بازی در جریان است`;
+                document.getElementById('gameStatus').style.color = '#4CAF50';
+            }
+        }
+
+        // به‌روزرسانی اطلاعات بازی
+        function updateGameInfo() {
+            const playerTurn = document.getElementById('playerTurn');
+            const turnText = document.getElementById('turnText');
+            
+            if (gameState.currentPlayer === 1) {
+                playerTurn.className = 'player-turn player1';
+                turnText.textContent = 'نوبت بازیکن ۱ (سفیدها)';
+            } else {
+                playerTurn.className = 'player-turn player2';
+                turnText.textContent = 'نوبت بازیکن ۲ (سیاه‌ها)';
+            }
+            
+            updateCapturedPieces();
+        }
+
+        // بازگشت به حرکت قبلی
+        function undoMove() {
+            if (gameState.moveHistory.length === 0 || gameState.gameOver) return;
+            
+            const lastMove = gameState.moveHistory.pop();
+            const { from, to, piece, captured, enPassant, castling, promotion } = lastMove;
+            const isWhite = piece === piece.toUpperCase();
+            
+            // بازگرداندن مهره
+            gameState.board[from.row][from.col] = piece;
+            gameState.board[to.row][to.col] = captured || '';
+            
+            // بازگرداندن آنپاسان
+            if (enPassant) {
+                const capturedPawnRow = isWhite ? to.row + 1 : to.row - 1;
+                gameState.board[capturedPawnRow][to.col] = isWhite ? 'p' : 'P';
+                
+                // حذف از مهره‌های زده شده
+                const capturedPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+                const playerKey = capturedPlayer === 1 ? 'player1' : 'player2';
+                gameState.capturedPieces[playerKey].pop();
+            }
+            
+            // بازگرداندن قلعه
+            if (castling) {
+                const kingRow = isWhite ? 7 : 0;
+                if (castling === 'kingSide') {
+                    gameState.board[kingRow][7] = isWhite ? 'r' : 'R';
+                    gameState.board[kingRow][5] = '';
+                } else {
+                    gameState.board[kingRow][0] = isWhite ? 'r' : 'R';
+                    gameState.board[kingRow][3] = '';
+                }
+                
+                // بازگرداندن حق قلعه
+                gameState.castlingRights[isWhite ? 'white' : 'black'] = { 
+                    kingSide: true, 
+                    queenSide: true 
+                };
+            }
+            
+            // بازگرداندن ارتقاء
+            if (promotion) {
+                gameState.board[from.row][from.col] = isWhite ? 'P' : 'p';
+            }
+            
+            // بازگرداندن موقعیت شاه
+            if (piece.toLowerCase() === 'k') {
+                if (isWhite) {
+                    gameState.kings.white = { row: from.row, col: from.col };
+                } else {
+                    gameState.kings.black = { row: from.row, col: from.col };
+                }
+            }
+            
+            // بازگرداندن مهره زده شده
+            if (captured && !enPassant) {
+                const capturingPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+                const playerKey = capturingPlayer === 1 ? 'player1' : 'player2';
+                gameState.capturedPieces[playerKey].pop();
+            }
+            
+            // تغییر نوبت بازیکن
+            gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+            
+            // پاک کردن انتخاب و حرکات مجاز
+            gameState.selectedPiece = null;
+            gameState.validMoves = [];
+            
+            // اگر بازی تمام شده بود، وضعیت را به حالت عادی برگردان
+            if (gameState.gameOver) {
+                gameState.gameOver = false;
+            }
+            
+            // به‌روزرسانی نمایش
+            renderBoard();
+            updateGameInfo();
+            updateMoveHistory();
+        }
+
+        // راهنمایی (نمایش یک حرکت ممکن)
+        function showHint() {
+            if (gameState.gameOver) return;
+            
+            // پیدا کردن همه مهره‌های بازیکن فعلی
+            const playerPieces = [];
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const piece = gameState.board[row][col];
+                    if (piece === '') continue;
+                    
+                    // در شطرنج سیامی هر بازیکن می‌تواند همه مهره‌ها را حرکت دهد
+                    playerPieces.push({ row, col, piece });
+                }
+            }
+            
+            if (playerPieces.length === 0) return;
+            
+            // انتخاب تصادفی یک مهره
+            const randomPiece = playerPieces[Math.floor(Math.random() * playerPieces.length)];
+            const moves = calculateValidMoves(randomPiece.row, randomPiece.col, randomPiece.piece);
+            
+            if (moves.length > 0) {
+                // انتخاب تصادفی یک حرکت
+                const randomMove = moves[Math.floor(Math.random() * moves.length)];
+                
+                // نمایش راهنمایی
+                gameState.selectedPiece = { row: randomPiece.row, col: randomPiece.col, piece: randomPiece.piece };
+                gameState.validMoves = [randomMove];
+                renderBoard();
+                
+                // بعد از 2 ثانیه راهنمایی پاک شود
+                setTimeout(() => {
+                    gameState.selectedPiece = null;
+                    gameState.validMoves = [];
+                    renderBoard();
+                }, 2000);
+            }
+        }
+
+        // نمایش قوانین بازی
+        function showRules() {
+            alert(`قوانین شطرنج سیامی:
+            
+            1. هر بازیکن دو دسته مهره سفید و سیاه را کنترل می‌کند
+            2. حرکت‌ها به نوبت انجام می‌شود و هر بازیکن در نوبت خود می‌تواند هر یک از مهره‌های خود را حرکت دهد
+            3. هدف بازی کیش‌مات کردن شاه حریف است (شاه سفید برای بازیکن ۲، شاه سیاه برای بازیکن ۱)
+            4. اگر شاه یک بازیکن کیش شود، آن بازیکن باید در حرکت بعدی آن را از کیش خارج کند
+            5. حرکت قلعه رفتن و آنپاسان در این نسخه پشتیبانی می‌شود
+            6. سرباز وقتی به آخرین ردیف می‌رسد به وزیر تبدیل می‌شود
+            7. برای حرکت دادن مهره، ابتدا روی آن کلیک کنید (خانه‌های سبز حرکات مجاز را نشان می‌دهند)
+            8. سپس روی خانه مقصد کلیک کنید
+            
+            لطفاً توجه داشته باشید که این یک نسخه ساده‌شده است و برخی قوانین پیشرفته ممکن است به طور کامل پیاده‌سازی نشده باشند.`);
+        }
+
+        // شروع بازی جدید
+        function newGame() {
+            gameState.board = [];
+            gameState.currentPlayer = 1;
+            gameState.selectedPiece = null;
+            gameState.validMoves = [];
+            gameState.moveHistory = [];
+            gameState.capturedPieces = { player1: [], player2: [] };
+            gameState.gameOver = false;
+            gameState.kings = { white: { row: 0, col: 4 }, black: { row: 7, col: 4 } };
+            gameState.castlingRights = {
+                white: { kingSide: true, queenSide: true },
+                black: { kingSide: true, queenSide: true }
+            };
+            gameState.enPassantTarget = null;
+            
+            initializeBoard();
+        }
+
+        // راه‌اندازی اولیه
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeBoard();
+            
+            // رویدادهای دکمه‌ها
+            document.getElementById('newGame').addEventListener('click', newGame);
+            document.getElementById('undoMove').addEventListener('click', undoMove);
+            document.getElementById('hint').addEventListener('click', showHint);
+            document.getElementById('showRules').addEventListener('click', showRules);
+        });
+    </script>
+</body>
+</html>
